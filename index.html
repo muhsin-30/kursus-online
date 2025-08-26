@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduLearn - Platform Kursus Online Interaktif</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom CSS untuk animasi dan efek khusus */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress-ring__circle {
+            stroke-dasharray: 283;
+            stroke-dashoffset: 283;
+            animation: progress 1.5s ease-in-out forwards;
+            stroke-linecap: round;
+        }
+        
+        @keyframes progress {
+            to { stroke-dashoffset: 0; }
+        }
+        
+        .video-thumbnail::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .video-thumbnail:hover::after {
+            opacity: 1;
+        }
+        
+        .video-thumbnail:hover::before {
+            content: "\f144";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            color: #fff;
+            z-index: 2;
+        }
+        
+        /* Sidebar untuk mobile */
+        .sidebar-mobile {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-out;
+        }
+        
+        .sidebar-mobile.open {
+            transform: translateX(0);
+        }
+        
+        /* Dark mode toggle */
+        .dark .dark-bg {
+            background-color: #1a202c;
+        }
+        
+        .dark .dark-text {
+            color: #f7fafc;
+        }
+        
+        .dark .dark-card {
+            background-color: #2d3748;
+            border-color: #4a5568;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Header dengan navbar responsif -->
+    <header class="bg-white shadow-sm sticky top-0 z-50 dark:bg-gray-800">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <img src="https://placehold.co/40x40" alt="Logo EduLearn dengan ikon buku dan grafik pertumbuhan" class="h-10 w-10 rounded-lg">
+                <h1 class="text-xl font-bold text-indigo-700 dark:text-indigo-300">Edu<span class="text-indigo-500">Learn</span></h1>
+            </div>
+            
+            <div class="hidden md:flex items-center space-x-8">
+                <nav>
+                    <ul class="flex space-x-6">
+                        <li><a href="#" class="text-gray-700 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 transition">Beranda</a></li>
+                        <li><a href="#" class="text-gray-700 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 transition">Kursus</a></li>
+                        <li><a href="#" class="text-gray-700 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 transition">Kategori</a></li>
+                        <li><a href="#" class="text-gray-700 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 transition">Tentang</a></li>
+                    </ul>
+                </nav>
+                <div class="flex items-center space-x-4">
+                    <button id="darkModeToggle" class="text-gray-700 dark:text-gray-300">
+                        <i class="fas fa-moon dark:hidden"></i>
+                        <i class="fas fa-sun hidden dark:block"></i>
+                    </button>
+                    <button class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition">Masuk</button>
+                </div>
+            </div>
+            
+            <button id="mobileMenuButton" class="md:hidden text-gray-700 dark:text-gray-300">
+                <i class="fas fa-bars text-2xl"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Sidebar mobile -->
+    <div id="mobileSidebar" class="sidebar-mobile fixed inset-y-0 left-0 w-64 bg-white shadow-lg z-40 dark:bg-gray-800">
+        <div class="p-4">
+            <div class="flex justify-between items-center mb-8">
+                <div class="flex items-center space-x-2">
+                    <img src="https://placehold.co/32x32" alt="Logo kecil EduLearn" class="h-8 w-8 rounded-lg">
+                    <h2 class="text-lg font-bold text-indigo-700 dark:text-indigo-300">EduLearn</h2>
+                </div>
+                <button id="closeSidebar" class="text-gray-500 dark:text-gray-400">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <nav class="mb-8">
+                <ul class="space-y-4">
+                    <li><a href="#" class="block text-gray-700 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 transition">Beranda</a></li>
+                    <li><a href="#" class="block text-gray-700 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 transition">Kursus Saya</a></li>
+                    <li><a href="#" class="block text-gray-700 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 transition">Kategori</a></li>
+                    <li><a href="#" class="block text-gray-700 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 transition">Progress Belajar</a></li>
+                    <li><a href="#" class="block text-gray-700 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 transition">Pengaturan</a></li>
+                </ul>
+            </nav>
+            
+            <div class="border-t border-gray-200 pt-4 dark:border-gray-700">
+                <button class="w-full bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition mb-3">Masuk</button>
+                <button id="darkModeToggleMobile" class="w-full flex items-center justify-center space-x-2 text-gray-700 dark:text-gray-300 py-2">
+                    <span>Mode Gelap</span>
+                    <i class="fas fa-moon dark:hidden"></i>
+                    <i class="fas fa-sun hidden dark:block"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay untuk mobile sidebar -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden"></div>
+
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white py-16 px-4 dark:bg-gradient-to-r dark:from-gray-800 dark:to-gray-900">
+        <div class="container mx-auto flex flex-col md:flex-row items-center">
+            <div class="md:w-1/2 mb-8 md:mb-0">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Belajar Lebih Mudah dengan EduLearn</h2>
+                <p class="text-lg mb-6 opacity-90">Platform kursus online interaktif dengan puluhan ribu materi belajar dari berbagai bidang profesional.</p>
+                <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                    <button class="bg-white text-indigo-700 px-6 py-3 rounded-lg font-medium hover:bg-gray-100 transition">Mulai Belajar Gratis</button>
+                    <button class="border-2 border-white text-white px-6 py-3 rounded-lg font-medium hover:bg-white hover:text-indigo-700 transition">Lihat Demo</button>
+                </div>
+            </div>
+            <div class="md:w-1/2 flex justify-center">
+                <div class="relative floating">
+                    <img src="https://placehold.co/600x400" alt="Ilustrasi orang belajar online dengan laptop dan buku terbuka di sekitarnya" class="rounded-xl shadow-xl w-full max-w-md">
+                    <div class="absolute -bottom-4 -right-4 bg-yellow-400 rounded-full w-16 h-16 flex items-center justify-center shadow-lg">
+                        <img src="https://placehold.co/40x40" alt="Ikon video play dengan warna merah" class="w-10 h-10">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Fitur Unggulan -->
+    <section class="py-16 px-4 dark:bg-gray-900">
+        <div class="container mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4 dark:text-white">Mengapa Memilih EduLearn?</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto dark:text-gray-400">Platform kami menawarkan pengalaman belajar yang berbeda dengan fitur interaktif untuk membantu Anda menguasai materi lebih cepat.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition dark:bg-gray-800 dark:hover:shadow-lg">
+                    <div class="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mb-4 dark:bg-indigo-900">
+                        <i class="fas fa-laptop-code text-indigo-600 text-2xl dark:text-indigo-300"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2 dark:text-white">Belajar Interaktif</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Kuis, proyek, dan latihan langsung untuk memperkuat pemahaman Anda.</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition dark:bg-gray-800 dark:hover:shadow-lg">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4 dark:bg-green-900">
+                        <i class="fas fa-microphone-alt text-green-600 text-2xl dark:text-green-300"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2 dark:text-white">Live Session</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Sesi langsung dengan mentor untuk tanya jawab dan diskusi.</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition dark:bg-gray-800 dark:hover:shadow-lg">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-4 dark:bg-blue-900">
+                        <i class="fas fa-project-diagram text-blue-600 text-2xl dark:text-blue-300"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2 dark:text-white">Komunitas</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Bergabung dengan komunitas belajar untuk berdiskusi dan berbagi.</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition dark:bg-gray-800 dark:hover:shadow-lg">
+                    <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mb-4 dark:bg-purple-900">
+                        <i class="fas fa-mobile-alt text-purple-600 text-2xl dark:text-purple-300"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-2 dark:text-white">Akses Mobile</h3>
+                    <p class="text-gray-600 dark:text-gray-400">Belajar di mana saja dengan aplikasi mobile kami.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Kursus Populer -->
+    <section class="py-16 px-4 bg-gray-50 dark:bg-gray-800">
+        <div class="container mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-12">
+                <div>
+                    <h2 class="text-3xl font-bold mb-2 dark:text-white">Kursus Populer</h2>
+                    <p class="text-gray-600 dark:text-gray-400">Pilih dari ribuan kursus berkualitas tinggi</p>
+                </div>
+                <button class="mt-4 md:mt-0 border border-indigo-500 text-indigo-600 px-6 py-2 rounded-lg hover:bg-indigo-50 transition dark:text-indigo-400 dark:hover:bg-gray-700">Lihat Semua</button>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Course Card 1 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-md transition-all duration-300 course-card dark:bg-gray-700">
+                    <div class="relative">
+                        <img src="https://placehold.co/600x400" alt="Ilustrasi kursus pemrograman web modern dengan berbagai teknologi" class="w-full h-48 object-cover">
+                        <div class="absolute top-2 right-2 bg-indigo-600 text-white text-xs font-bold px-2 py-1 rounded">Terbaru</div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center mb-2">
+                            <div class="flex items-center text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <span class="text-gray-600 text-sm ml-2 dark:text-gray-300">4.7 (1.2k)</span>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2 dark:text-white">Pemrograman Web Modern</h3>
+                        <p class="text-gray-600 mb-4 dark:text-gray-400">Pelajari HTML5, CSS3, JavaScript, dan framework modern lainnya.</p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <i class="fas fa-user-graduate text-gray-500 mr-1 dark:text-gray-400"></i>
+                                <span class="text-sm text-gray-500 dark:text-gray-400">12.5k siswa</span>
+                            </div>
+                            <span class="text-indigo-600 font-semibold dark:text-indigo-400">Rp 299.000</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Course Card 2 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-md transition-all duration-300 course-card dark:bg-gray-700">
+                    <div class="relative">
+                        <img src="https://placehold.co/600x400" alt="Tampilan dashboard analisis data dengan berbagai grafik dan visualisasi" class="w-full h-48 object-cover">
+                        <div class="absolute top-2 right-2 bg-green-600 text-white text-xs font-bold px-2 py-1 rounded">Populer</div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center mb-2">
+                            <div class="flex items-center text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <span class="text-gray-600 text-sm ml-2 dark:text-gray-300">4.9 (2.1k)</span>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2 dark:text-white">Analisis Data dengan Python</h3>
+                        <p class="text-gray-600 mb-4 dark:text-gray-400">Kuasai pandas, NumPy, Matplotlib untuk pengolahan data profesional.</p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <i class="fas fa-user-graduate text-gray-500 mr-1 dark:text-gray-400"></i>
+                                <span class="text-sm text-gray-500 dark:text-gray-400">8.7k siswa</span>
+                            </div>
+                            <span class="text-indigo-600 font-semibold dark:text-indigo-400">Rp 399.000</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Course Card 3 -->
+                <div class="bg-white rounded-xl overflow-hidden shadow-md transition-all duration-300 course-card dark:bg-gray-700">
+                    <div class="relative">
+                        <img src="https://placehold.co/600x400" alt="Prototipe UI/UX modern dengan wireframe dan tampilan aplikasi mobile" class="w-full h-48 object-cover">
+                        <div class="absolute top-2 right-2 bg-purple-600 text-white text-xs font-bold px-2 py-1 rounded">Rekomendasi</div>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex items-center mb-2">
+                            <div class="flex items-center text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <span class="text-gray-600 text-sm ml-2 dark:text-gray-300">5.0 (950)</span>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2 dark:text-white">Desain UI/UX Profesional</h3>
+                        <p class="text-gray-600 mb-4 dark:text-gray-400">Pelajari prinsip desain, Figma, dan prototyping untuk aplikasi modern.</p>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <i class="fas fa-user-graduate text-gray-500 mr-1 dark:text-gray-400"></i>
+                                <span class="text-sm text-gray-500 dark:text-gray-400">5.3k siswa</span>
+                            </div>
+                            <span class="text-indigo-600 font-semibold dark:text-indigo-400 dark:text-indigo-400">Rp 349.000</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Interaktif -->
+    <section class="py-16 px-4 dark:bg-gray-900">
+        <div class="container mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4 dark:text-white">Pengalaman Belajar Interaktif</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto dark:text-gray-400">Coba demo singkat untuk merasakan pengalaman belajar di EduLearn.</p>
+            </div>
+            
+            <div class="flex flex-col lg:flex-row items-center gap-12">
+                <div class="lg:w-1/2">
+                    <div class="relative overflow-hidden rounded-xl shadow-lg bg-gray-100 dark:bg-gray-800">
+                        <img src="https://placehold.co/800x450" alt="Preview video tutorial EduLearn dengan tampilan pemutar video dan tombol kontrol" class="video-thumbnail w-full hover:opacity-90 transition cursor-pointer">
+                    </div>
+                </div>
+                
+                <div class="lg:w-1/2 mt-8 lg:mt-0">
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 bg-indigo-100 rounded-lg p-3 dark:bg-indigo-900">
+                                <i class="fas fa-play-circle text-indigo-600 text-xl dark:text-indigo-300"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h3 class="font-semibold text-lg mb-1 dark:text-white">Video Berkualitas Tinggi</h3>
+                                <p class="text-gray-600 dark:text-gray-400">Pelajari dengan video HD yang jelas dengan audio jernih dan visual mendalam.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 bg-green-100 rounded-lg p-3 dark:bg-green-900">
+                                <i class="fas fa-code text-green-600 text-xl dark:text-green-300"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h3 class="font-semibold text-lg mb-1 dark:text-white">Editor Kode Langsung</h3>
+                                <p class="text-gray-600 dark:text-gray-400">Praktekkan kode langsung di browser tanpa perlu setup lokal.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 bg-purple-100 rounded-lg p-3 dark:bg-purple-900">
+                                <i class="fas fa-question-circle text-purple-600 text-xl dark:text-purple-300"></i>
+                            </div>
+                            <div class="ml-4">
+                                <h3 class="font-semibold text-lg mb-1 dark:text-white">Quiz Interaktif</h3>
+                                <p class="text-gray-600 dark:text-gray-400">Tes pemahaman Anda dengan kuis langsung yang memberikan umpan balik instan.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="mt-8 bg-indigo-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-indigo-700 transition flex items-center mx-auto lg:mx-0">
+                        Coba Demo Gratis
+                        <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Komunitas Belajar -->
+    <section class="py-16 px-4 bg-gray-50 dark:bg-gray-800">
+        <div class="container mx-auto">
+            <div class="flex flex-col md:flex-row items-center justify-between mb-12">
+                <div class="md:w-1/2 mb-8 md:mb-0">
+                    <h2 class="text-3xl font-bold mb-4 dark:text-white">Bergabung dengan Komunitas Pembelajar</h2>
+                    <p class="text-gray-600 dark:text-gray-400">Diskusikan materi, ajukan pertanyaan, dan dapatkan bantuan dari mentor serta sesama siswa.</p>
+                </div>
+                <div class="flex space-x-4">
+                    <img src="https://placehold.co/48x48" alt="Foto profil anggota komunitas pertama" class="w-12 h-12 rounded-full border-2 border-white shadow">
+                    <img src="https://placehold.co/48x48" alt="Foto profil anggota komunitas kedua" class="w-12 h-12 rounded-full border-2 border-white shadow -ml-3">
+                    <img src="https://placehold.co/48x48" alt="Foto profil anggota komunitas ketiga" class="w-12 h-12 rounded-full border-2 border-white shadow -ml-3">
+                    <img src="https://placehold.co/48x48" alt="Foto profil anggota komunitas keempat" class="w-12 h-12 rounded-full border-2 border-white shadow -ml-3">
+                    <div class="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold -ml-3 dark:bg-indigo-900 dark:text-indigo-300">
+                        +2.8k
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm dark:bg-gray-700">
+                    <div class="flex items-center mb-4">
+                        <img src="https://placehold.co/48x48" alt="Foto mentor profesional dengan latar belakang kantor" class="w-10 h-10 rounded-full mr-3">
+                        <div>
+                            <h4 class="font-semibold dark:text-white">Sarah Wijaya</h4>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Mentor Pemrograman</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 mb-4 dark:text-gray-300">"Saya selalu siap membantu siswa memahami konsep sulit dalam pemrograman. Bergabunglah dengan sesi Live Q&A saya setiap Jumat sore!"</p>
+                    <div class="flex items-center text-sm text-gray-500 dark:text-gray-400">
+                        <i class="fas fa-comments mr-2"></i>
+                        <span>984 Diskusi</span>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-sm dark:bg-gray-700">
+                    <div class="flex items-center mb-4">
+                        <img src="https://placehold.co/48x48" alt="Foto siswa dengan background pendidikan" class="w-10 h-10 rounded-full mr-3">
+                        <div>
+                            <h4 class="font-semibold dark:text-white">Andi Pratama</h4>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Siswa Data Science</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 mb-4 dark:text-gray-300">"Komunitas ini sangat membantu! Saya bisa bertanya langsung kepada mentor dan dapat solusi cepat untuk masalah project saya."</p>
+                    <div class="flex items-center text-sm text-gray-500 dark:text-gray-400">
+                        <i class="fas fa-check-circle mr-2"></i>
+                        <span>56 Problem Solved</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimoni -->
+    <section class="py-16 px-4 dark:bg-gray-900">
+        <div class="container mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4 dark:text-white">Kata Mereka Tentang EduLearn</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto dark:text-gray-400">Bagikan pengalaman belajar mereka dan bagaimana EduLearn membantu mencapai tujuan.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-sm dark:bg-gray-800">
+                    <div class="flex items-center mb-4">
+                        <img src="https://placehold.co/80x80" alt="Foto testimoni professional dengan background biru" class="w-12 h-12 rounded-full mr-3">
+                        <div>
+                            <h4 class="font-semibold dark:text-white">Dian Sastrowardoyo</h4>
+                            <div class="flex items-center text-yellow-400 text-sm">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 mb-4 dark:text-gray-300">"Kursus UI/UX di EduLearn benar-benar mengubah cara saya bekerja. Sekarang saya bisa membuat prototipe profesional dalam waktu singkat."</p>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">Product Designer di Gojek</div>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-sm dark:bg-gray-800">
+                    <div class="flex items-center mb-4">
+                        <img src="https://placehold.co/80x80" alt="Foto testimoni mahasiswa dengan kemeja formal" class="w-12 h-12 rounded-full mr-3">
+                        <div>
+                            <h4 class="font-semibold dark:text-white">Budi Setiawan</h4>
+                            <div class="flex items-center text-yellow-400 text-sm">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 mb-4 dark:text-gray-300">"Berhasil dapat pekerjaan sebagai data analyst setelah menyelesaikan kursus Python di EduLearn. Materinya sangat aplikatif!"</p>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">Data Analyst di Tokopedia</div>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl shadow-sm dark:bg-gray-800">
+                    <div class="flex items-center mb-4">
+                        <img src="https://placehold.co/80x80" alt="Foto testimoni wanita profesional dengan background merah muda" class="w-12 h-12 rounded-full mr-3">
+                        <div>
+                            <h4 class="font-semibold dark:text-white">Rina Astuti</h4>
+                            <div class="flex items-center text-yellow-400 text-sm">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-gray-700 mb-4 dark:text-gray-300">"Sebagai ibu rumah tangga, saya bisa belajar coding fleksibel kapan saja. Sekarang sudah bisa buat website sendiri untuk usaha kecil saya."</p>
+                    <div class="text-sm text-gray-500 dark:text-gray-400">Pemilik Toko Online</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 px-4 bg-gradient-to-r from-indigo-600 to-purple-700 text-white dark:from-gray-800 dark:to-gray-900">
+        <div class="container mx-auto text-center">
+            <h2 class="text-3xl md:text-4xl font-bold mb-6">Siap Memulai Perjalanan Belajar Anda?</h2>
+            <p class="text-xl mb-8 max-w-2xl mx-auto opacity-90">Bergabunglah dengan ribuan siswa lainnya dan raih potensi maksimal Anda.</p>
+            <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+                <button class="bg-white text-indigo-700 px-8 py-3 rounded-lg font-medium hover:bg-gray-100 transition">Daftar Sekarang</button>
+                <button class="border-2 border-white text-white px-8 py-3 rounded-lg font-medium hover:bg-white hover:text-indigo-700 transition">Tanya Tim Kami</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white py-12 px-4 dark:bg-gray-800">
+        <div class="container mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <img src="https://placehold.co/32x32" alt="Logo footer EduLearn versi kecil" class="h-8 w-8 rounded-lg">
+                        <h3 class="text-lg font-bold text-indigo-700 dark:text-indigo-400">EduLearn</h3>
+                    </div>
+                    <p class="text-gray-600 mb-4 dark:text-gray-400">Platform kursus online interaktif untuk pembelajaran yang lebih efektif dan menyenangkan.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-600 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="text-gray-600 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-600 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-600 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-lg mb-4 dark:text-white">Tautan Cepat</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600 transition dark:text-gray-400 dark:hover:text-indigo-400">Beranda</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600 transition dark:text-gray-400 dark:hover:text-indigo-400">Tentang Kami</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600 transition dark:text-gray-400 dark:hover:text-indigo-400">Kursus</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600 transition dark:text-gray-400 dark:hover:text-indigo-400">Blog</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600 transition dark:text-gray-400 dark:hover:text-indigo-400">Kontak</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-lg mb-4 dark:text-white">Kategori</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600 transition dark:text-gray-400 dark:hover:text-indigo-400">Pemrograman</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600 transition dark:text-gray-400 dark:hover:text-indigo-400">Desain</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600 transition dark:text-gray-400 dark:hover:text-indigo-400">Bisnis</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600 transition dark:text-gray-400 dark:hover:text-indigo-400">Marketing</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600 transition dark:text-gray-400 dark:hover:text-indigo-400">Keuangan</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold text-lg mb-4 dark:text-white">Dukungan</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600 transition dark:text-gray-400 dark:hover:text-indigo-400">FAQ</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600 transition dark:text-gray-400 dark:hover:text-indigo-400">Kebijakan Privasi</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600 transition dark:text-gray-400 dark:hover:text-indigo-400">Syarat & Ketentuan</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-indigo-600 transition dark:text-gray-400 dark:hover:text-indigo-400">Bantuan</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-200 mt-10 pt-6 flex flex-col md:flex-row justify-between items-center dark:border-gray-700">
+                <p class="text-gray-500 mb-4 md:mb-0 dark:text-gray-400">© 2023 EduLearn. All rights reserved.</p>
+                <div class="flex space-x-6">
+                    <a href="#">
+                        <img src="https://placehold.co/120x40" alt="Logo pembayaran visa dengan warna biru" class="h-8">
+                    </a>
+                    <a href="#">
+                        <img src="https://placehold.co/120x40" alt="Logo pembayaran mastercard dengan warna merah dan kuning" class="h-8">
+                    </a>
+                    <a href="#">
+                        <img src="https://placehold.co/120x40" alt="Logo pembayaran paypal dengan warna biru" class="h-8">
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript untuk interaktivitas -->
+    <script>
+        // Dark mode toggle
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const darkModeToggleMobile = document.getElementById('darkModeToggleMobile');
+        
+        if (localStorage.getItem('darkMode') === 'enabled') {
+            document.documentElement.classList.add('dark');
+        }
+        
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            
+            if (document.documentElement.classList.contains('dark')) {
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        }
+        
+        darkModeToggle.addEventListener('click', toggleDarkMode);
+        darkModeToggleMobile.addEventListener('click', toggleDarkMode);
+        
+        // Mobile menu toggle
+        const mobileMenuButton = document.getElementById('mobileMenuButton');
+        const mobileSidebar = document.getElementById('mobileSidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const closeSidebar = document.getElementById('closeSidebar');
+        
+        function openSidebar() {
+            mobileSidebar.classList.add('open');
+            sidebarOverlay.classList.remove('hidden');
+        }
+        
+        function closeSidebarFunc() {
+            mobileSidebar.classList.remove('open');
+            sidebarOverlay.classList.add('hidden');
+        }
+        
+        mobileMenuButton.addEventListener('click', openSidebar);
+        closeSidebar.addEventListener('click', closeSidebarFunc);
+        sidebarOverlay.addEventListener('click', closeSidebarFunc);
+        
+        // Kursus populer slider untuk mobile
+        if (window.innerWidth < 768) {
+            const courseSlider = document.querySelector('.grid-cols-1');
+            let isDown = false;
+            let startX;
+            let scrollLeft;
+            
+            courseSlider.addEventListener('mousedown', (e) => {
+                isDown = true;
+                courseSlider.classList.add('active');
+                startX = e.pageX - courseSlider.offsetLeft;
+                scrollLeft = courseSlider.scrollLeft;
+            });
+            
+            courseSlider.addEventListener('mouseleave', () => {
+                isDown = false;
+                courseSlider.classList.remove('active');
+            });
+            
+            courseSlider.addEventListener('mouseup', () => {
+                isDown = false;
+                courseSlider.classList.remove('active');
+            });
+            
+            courseSlider.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - courseSlider.offsetLeft;
+                const walk = (x - startX) * 2;
+                courseSlider.scrollLeft = scrollLeft - walk;
+            });
+        }
+        
+        // Scroll efek animasi
+        window.addEventListener('scroll', () => {
+            const elements = document.querySelectorAll('.course-card, .feature-card');
+            const windowHeight = window.innerHeight;
+            
+            elements.forEach(element => {
+                const elementPosition = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementPosition < windowHeight - elementVisible) {
+                    element.classList.add('animate-fade-in-up');
+                }
+            });
+        });
+        
+        // Demo video click effect
+        const videoThumbnail = document.querySelector('.video-thumbnail');
+        if (videoThumbnail) {
+            videoThumbnail.addEventListener('click', () => {
+                alert('Video demo akan diputar di sini pada implementasi nyata');
+            });
+        }
+    </script>
+</body>
+</html>
